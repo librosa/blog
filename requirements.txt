@@ -1,5 +1,6 @@
 pelican[markdown]
 pelican-liquid-tags
+pelican-jupyter
 jupyter
 nbconvert
 invoke
