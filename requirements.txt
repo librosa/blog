@@ -1,0 +1,4 @@
+pelican[markdown]
+jupyter
+nbconvert
+invoke
