@@ -29,12 +29,13 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Render site for production
+        working-directory: librosa_blog
         run: quarto render
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: librosa_blog/_site
 
   deploy:
     name: Deploy to GitHub Pages
