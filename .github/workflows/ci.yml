@@ -19,4 +19,5 @@ jobs:
         uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Render site
+        working-directory: librosa_blog
         run: quarto render
