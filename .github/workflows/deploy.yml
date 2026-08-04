@@ -9,7 +9,6 @@ permissions:
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, cancelling in-progress runs
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -20,37 +19,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository (with submodules)
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Cache pip dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Build site for production
-        run: make publish
+      - name: Render site for production
+        run: quarto render
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: output
+          path: _site
 
   deploy:
     name: Deploy to GitHub Pages
