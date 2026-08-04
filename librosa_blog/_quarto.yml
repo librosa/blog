@@ -1,0 +1,23 @@
+project:
+  type: website
+
+website:
+  description: "librosa"
+  site-url: https://librosa.org/blog
+  title: "librosa blog"
+  google-analytics: "UA-171031946-1"
+  navbar:
+    logo: librosa_logo.png
+    right:
+      - icon: book
+        href: https://librosa.org/doc/latest/index.html
+      - icon: github
+        href: https://github.com/librosa/librosa
+format:
+  html:
+    theme:
+      - simplex
+    css: styles.css
+
+
+
