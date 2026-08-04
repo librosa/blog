@@ -4,7 +4,7 @@ date: "2019/07/17"
 author: "Brian McFee"
 abstract: "This post explains why we decided to make librosa standardize sampling rates on load."
 aliases:
-    - "/blog/2019/07/17/resample-on-load"
+    - "/2019/07/17/resample-on-load"
 ---
 
 One of the questions that I get most often has to do with how `librosa` handles loading of audio data, specifically,
