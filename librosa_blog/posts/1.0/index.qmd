@@ -3,14 +3,14 @@ title: "Librosa 1.0"
 date: "2026/08/11"
 author: "Brian McFee"
 abstract: "Announcing the release of librosa 1.0."
-draft: true
+draft: True
 format:
     html:
         toc: true
 image: "sphx_glr_07-multichannel_002.png"
 ---
 
-Librosa 1.0 is finally here, after approximately 15 months of development by 15 contributors.
+Librosa 1.0 is finally here, after approximately 16 months of development by many (new) contributors.
 In this post, I'll summarize what's new and important with this release.
 
 # Why 1.0 now?
@@ -275,6 +275,12 @@ or `seed` parameters remaining as deprecation shims to be fully removed in the f
 
 With librosa 1.0 done, we will begin focusing on development of new features and expansion of
 functionality.
-There are already a few [well-specified milestones](https://github.com/librosa/librosa/milestones) mapped out, and we (I) would be happy to have more contributors get involved with future development.
+There are already a few [well-specified milestones](https://github.com/librosa/librosa/milestones) mapped out, and we (I) would be happy to have more contributors get involved with future development.  See the [contributing guide](https://librosa.org/doc/dev/contributing.html) for more information on how to get involved.
 
+
+# Acknowledgments
+
+Thanks to all contributors to the 1.0 release, including (but not limited to) the following in no specific order:
+Suhas Holla Karkada Chandrashekar, Gopesh Pandey, Daniel Fernandes, Ethan Cajetan Menezes, Valerian Coelho, Imrul Huda, ejwong, AD, Daniel Haas B,
+Joren Hammudoglu, Cameron Brooks, Petra Kuhnle, cookesan, Haydn Lam, Fadel Akram, emilazy, Ale Lloveras, Stefan Balke, and Vincent Lostanlen.
 
