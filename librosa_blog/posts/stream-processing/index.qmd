@@ -95,7 +95,7 @@ To make this concrete, imagine that we have a frame length of 100 samples, a hop
 
 The first block then covers samples `y[0:150]`.  The second block covers samples `y[75:225]`, and so on.  The result here is that each frame belongs to exactly one block (and appears exactly once), but any given *sample* can occur in multiple blocks.
 
-The block interface is provided by the new [`librosa.stream`](https://librosa.github.io/librosa/generated/librosa.core.stream.html?highlight=stream#librosa.core.stream) function, which is used as follows:
+The block interface is provided by the new [`librosa.stream`](https://librosa.org/doc/latest/generated/librosa.stream.html#librosa.stream) function, which is used as follows:
 
 ```python
 filename = librosa.util.example_audio_file()
@@ -112,7 +112,7 @@ for y_block in stream:
 
 There are a few things to be aware of when using stream processing librosa.
 
-First, following on our [previous post](https://librosa.github.io/blog/2019/07/17/resample-on-load/#resample-on-load), `librosa.load` will (by default) resample the input signal to a given sampling rate.  However, this resampling operation needs access to the full signal (or at least quite a bit of the future) to work well, so resample-on-load is not supported in streaming.  Practically, this means that you'll need to be aware of your sampling rate and analysis parameters in advance, and be sure to carry them over across all downstream processing.
+First, following on our [previous post](https://librosa.org/blog/2019/07/17/resample-on-load/#resample-on-load), `librosa.load` will (by default) resample the input signal to a given sampling rate.  However, this resampling operation needs access to the full signal (or at least quite a bit of the future) to work well, so resample-on-load is not supported in streaming.  Practically, this means that you'll need to be aware of your sampling rate and analysis parameters in advance, and be sure to carry them over across all downstream processing.
 
 Second, librosa's analyses are frame-centered by default.  This means that when you compute, say, `D = librosa.stft(y)`, the `k`th column `D[:, k]` covers a frame which centered around sample `y[k * hop_length]`.  To do this, the signal is padded on the left (and right) so that `D[:, 0]` is centered at sample `y[0]`.  This will cause trouble if you call `librosa.stft(y_block)`, since the beginning (and end) of each block will be padded, and they would not have been padded had the entire sequence been provided to `stft` at once.  Consequently, librosa does not support frame-centered analysis in streaming mode: frames are assumed to *start* at sample `y[k * hop_length]` rather than be centered around them.
 
