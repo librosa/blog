@@ -225,6 +225,62 @@ The type annotation coverage for the entire package has been improved several ti
 While there is still some ways to go in terms of refining type annotations of numpy array
 return values, there is otherwise complete coverage of all functions.
 
+# What's changing?
+
+We should also discuss behaviors that are changing from the 0.11.0 release.
+There aren't many, but they are worth noting.
+
+### Decibel scaling channel independence
+`amplitude_to_db` and `power_to_db`, when provided with a function for `ref` parameter, will now default to operating over the trailing axes instead of the entire array.
+This doesn't change behavior on single-channel data, but is necessary for multi-channel data to preserve channel independence.
+In 0.11 and earlier, the following code would produce different results:
+
+```python
+
+# Assume stft_mag is a (2, n_freq, n_frames) array of stereo STFT magnitudes
+
+db_left = librosa.amplitude_to_db(stft_mag[0], ref=np.max)
+db_right = librosa.amplitude_to_db(stft_mag[1], ref=np.max)
+db_stereo = librosa.amplitude_to_db(stft_mag, ref=np.max)
+# db_stereo[0] != db_left  in 0.11
+# db_stereo[1] != db_right in 0.11
+```
+While in 1.0, the results are now consistent (`db_stereo[0] == db_left` and `db_stereo[1] == db_right`).
+
+This also affects functions which rely on decibel scaling, such as MFCC calculation.
+
+If you need to preserve equivalency to results computed in 0.11, you can set `axes=None` to force `ref` to operate over all axes:
+
+```python
+librosa.amplitude_to_db(stft_mag, ref=np.max, axes=None)  # equivalent to 0.11 behavior
+```
+
+
+### Sparse arrays and matrices
+
+A few functions in librosa rely on sparse representations, or at least provide the option to use them.
+Historically we have relied on [scipy sparse matrices](https://docs.scipy.org/doc/scipy/reference/sparse.spmatrix_api.html#spmatrix-api).
+In the 1.0 release, we are transitioning to the newer [sparse array](https://docs.scipy.org/doc/scipy/reference/sparse.html) representation.
+This means that functions which previously returned `scipy.sparse.spmatrix` objects will now return `scipy.sparse.sparse_array` objects.
+
+### Deprecations
+
+A few previously deprecated functions and features have been removed in 1.0, including:
+
+- `audioread` backend for loading audio files
+- The `filename` argument in `librosa.stream` (in favor of `path`)
+- The `res_type` argument in `librosa.vqt`
+- `set_fftlib` and `get_fftlib`
+- The `win_length` parameter in `yin` and `pyin`
+- The `x_axis` parameter in `waveshow` (in favor of `axis`)
+- `filters.constant_q` and `filters.constant_q_lengths` (in favor of `wavelet` and `wavelet_lengths`)
+
+We also have a few new deprecations which will be removed in future releases:
+
+- `librosa.display.cmap` is being renamed to `librosa.display.infer_cmap`
+- `librosa.phase_vocoder` will no longer accept `hop_length` and `n_fft` parameters
+- `random_state` parameters are being replaced with `rng` parameters (see below).
+
 # SPEC endorsements
 
 Another focus of the 1.0 release is to bring the package up to modern best practices in the
