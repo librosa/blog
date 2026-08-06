@@ -1,6 +1,6 @@
 ---
 title: "Librosa 1.0"
-date: "2026/08/11"
+date: "2026/08/10"
 author: "Brian McFee"
 abstract: "Announcing the release of librosa 1.0."
 draft: True
