@@ -5,6 +5,9 @@ author: "Brian McFee"
 abstract: "This post explains how to process large files with the new block streaming interface."
 aliases:
     - /2019/07/29/streaming-for-large-files
+format:
+    html:
+        toc: true
 ---
 
 Librosa was initially designed for processing relatively short fragments of recorded audio, typically not more than a few minutes in duration.
