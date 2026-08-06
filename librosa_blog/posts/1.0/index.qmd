@@ -3,7 +3,7 @@ title: "Librosa 1.0"
 date: "2026/08/10"
 author: "Brian McFee"
 abstract: "Announcing the release of librosa 1.0."
-draft: True
+draft: true
 format:
     html:
         toc: true
@@ -184,7 +184,7 @@ Along with new features, there have been quite a few improvements to existing fu
 One complaint we noticed quite often in the 0.10 and 0.11 series was that import time was
 becoming a substantial barrier for users.
 Even with [lazy loading](https://scientific-python.org/specs/spec-0001/), just running `import
-librosa` was taking an unusually long amount of time before even exucting any real code.
+librosa` was taking an unusually long amount of time before even executing any real code.
 
 This turned out to be due to eager compilation of certain numba-optimized subroutines.
 When these functions were first developed, this eager compilation was necessary, but this is
