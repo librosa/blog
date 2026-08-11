@@ -337,6 +337,6 @@ There are already a few [well-specified milestones](https://github.com/librosa/l
 # Acknowledgments
 
 Thanks to all contributors to the 1.0 release, including (but not limited to) the following in no specific order:
-Suhas Holla Karkada Chandrashekar, Gopesh Pandey, Daniel Fernandes, Ethan Cajetan Menezes, Valerian Coelho, Imrul Huda, ejwong, AD, Daniel Haas B,
+Suhas Holla Karkada Chandrashekar, Gopesh Pandey, Daniel Fernandes, Kayvan Zahiri, Ethan Cajetan Menezes, Valerian Coelho, Imrul Huda, ejwong, AD, Daniel Haas B,
 Joren Hammudoglu, Cameron Brooks, Petra Kuhnle, cookesan, Haydn Lam, Fadel Akram, emilazy, Ale Lloveras, Stefan Balke, and Vincent Lostanlen.
 
