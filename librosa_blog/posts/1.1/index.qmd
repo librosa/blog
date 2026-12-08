@@ -1,0 +1,48 @@
+---
+title: "Librosa 1.1"
+date: "2026/12/08"
+author: "Brian McFee"
+abstract: ""
+draft: false
+format:
+    html:
+        toc: true
+image: "librosa-display-waveloop-1_00_00.png"
+---
+
+The first release candidate for Librosa 1.1.0 went out this week.
+For most users, transitioning to 1.1 should be seamless, and much of the work in this release is behind-the-scenes stuff that you shouldn't
+notice.
+There are, however, some new features to highlight, as well as some upcoming changes to the API to be aware of.
+This post will give a brief tour of what's new in this release, and
+at the end, some discussion of the roadmap for what's coming next.
+
+
+# New features
+
+First, the new stuff. 
+
+## Live streaming
+
+The 1.0 release introduced an optional, on-the-fly sample rate conversion for stream processing, and 1.1 updated the API to align default
+behaviors between streaming (`librosa.stream`) and offline processing (`librosa.load`).
+
+
+## LibFMP functionality
+
+
+## New displays
+
+
+[Ethan Hein's blog](https://www.ethanhein.com/wp/2023/building-the-amen-break/)
+
+
+# API changes
+
+## Deprecations
+
+## Error handling
+
+## Type annotations
+
+# The path forward
