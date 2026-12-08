@@ -98,7 +98,7 @@ To make this concrete, imagine that we have a frame length of 100 samples, a hop
 
 The first block then covers samples `y[0:150]`.  The second block covers samples `y[75:225]`, and so on.  The result here is that each frame belongs to exactly one block (and appears exactly once), but any given *sample* can occur in multiple blocks.
 
-The block interface is provided by the new [`librosa.stream`](https://librosa.org/doc/latest/generated/librosa.stream.html#librosa.stream) function, which is used as follows:
+The block interface is provided by the new [`librosa.stream`](https://librosa.org/doc/latest/api/generated/librosa.stream.html) function, which is used as follows:
 
 ```python
 filename = librosa.util.example_audio_file()
