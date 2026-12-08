@@ -2,7 +2,7 @@
 title: "Librosa 1.1"
 date: "2026/12/08"
 author: "Brian McFee"
-abstract: ""
+abstract: "What's new in librosa 1.1?"
 draft: false
 format:
     html:
@@ -14,35 +14,160 @@ The first release candidate for Librosa 1.1.0 went out this week.
 For most users, transitioning to 1.1 should be seamless, and much of the work in this release is behind-the-scenes stuff that you shouldn't
 notice.
 There are, however, some new features to highlight, as well as some upcoming changes to the API to be aware of.
-This post will give a brief tour of what's new in this release, and
-at the end, some discussion of the roadmap for what's coming next.
+This post will give a brief tour of what's new in this release.
 
 
 # New features
 
-First, the new stuff. 
+First, the new stuff.  The new features largely fall into three categories: stream processing, display, and reimplementation of libfmp
+algorithms.
 
 ## Live streaming
 
 The 1.0 release introduced an optional, on-the-fly sample rate conversion for stream processing, and 1.1 updated the API to align default
 behaviors between streaming (`librosa.stream`) and offline processing (`librosa.load`).
+This now makes it easy to switch between offline and stream processing of large files, but it does not apply to live streaming situations, e.g.
+analyzing audio as it is coming in from a capture device.
 
+For live streaming situations, version 1.1 introduces the `StreamBridge` abstraction, which makes it possible to connect a buffer generator to
+the librosa stream interface, and isolate any effects of sample rate conversion or buffering.
+A [new tutorial](https://librosa.org/doc//dev/auto_tutorials/03-advanced/plot_stream_capture.html) on stream capture goes into depth on how this
+works, but the high level message is that it is now relatively easy to connect librosa-based analyses to a live capture.
+The following code block, taken from the tutorial, illustrates how this looks for a simple root-mean-square (RMS) computation of rolling buffers:
 
-## LibFMP functionality
+```python
+import sounddevice as sd
+import librosa
+
+# 1. Query the device's native sampling rate (typically 44100 or 48000 Hz)
+device_info = sd.query_devices(kind="input")
+device_sr = int(device_info["default_samplerate"])
+
+# 2. Select target analysis rate with an integer ratio (e.g. 2:1 or 3:1)
+target_sr = 22050 if device_sr % 22050 == 0 else (device_sr // 2)
+
+# 3. Use align_samples to find the matching native hardware block size
+analysis_hop = 512
+native_blocksize = librosa.util.align_samples(
+    analysis_hop, orig_sr=target_sr, target_sr=device_sr
+)
+
+# 4. Open the bridge and input stream at the device's native rate
+with (
+    librosa.StreamBridge(orig_sr=device_sr, channels=1) as bridge,
+    sd.InputStream(
+        samplerate=device_sr, blocksize=native_blocksize, channels=1, callback=bridge
+    ),
+):
+    # 5. Stream analysis blocks, converting from device_sr to target_sr on the fly
+    for block in bridge.stream(
+        block_length=1, frame_length=1024, hop_length=analysis_hop, sr=target_sr
+    ):
+        rms = librosa.feature.rms(
+            y=block, frame_length=1024, hop_length=analysis_hop, center=False
+        )
+```
 
 
 ## New displays
 
+Circular waveform displays can be effective ways of visualizing timing in short loops, as demonstrated by [Ethan Hein's blog](https://www.ethanhein.com/wp/2016/afrofuturist-pedagogy/):
 
-[Ethan Hein's blog](https://www.ethanhein.com/wp/2023/building-the-amen-break/)
+[![Circular display of the Amen Break from Ethan Hein's blog.](https://i0.wp.com/www.ethanhein.com/wp/wp-content/uploads/2023/05/Amen-break-polar.png?w=1280&ssl=1){width=50% fig-alt="Circular display of the Amen Break from Ethan Hein's blog."}](https://www.ethanhein.com/wp/2023/building-the-amen-break/)
 
+In these plots, time corresponds to angle, and waveform amplitude is (loosely) mapped to radius.
+Ethan notes in his blog post that the figures were made manually by running screenshots from Ableton through a polar coordinate transform plugin
+in GIMP.
+Taking inspiration from Ethan's posts, we now have `librosa.display.waveloop` that automates this through a polar coordinate transform.
+Behind the scenes, this uses either `waveshow` or `wavebars` for the underlying display, so everything you could do with those functions also
+applies here.
+Generating a circular display is as simple as saying:
+```python
+librosa.display.waveloop(y, sr=sr)
+```
+which produces the following figure:
+
+![](librosa-display-waveloop-1_00_00.png){fig-alt="Example of waveloop display."}
+
+Aside from circular displays, 1.1 also introduces a new version of chroma display that reorders the pitch classess according to the circle of
+fifths.
+The following example, taken from the tutorial on non-spectral display, illustrates how this looks in practice:
+
+::: {layout-ncol=2}
+![Chromatic ordering](sphx_glr_05-nonspectral_002.png){fig-alt="Chroma display with
+chromatic ordering"}
+
+![Circle of fifths ordering](sphx_glr_05-nonspectral_003.png){fig-alt="Chroma display with circle-of-fifths ordering"}
+:::
+
+## LibFMP functionality
+
+In Spring of 2025, I met with [Prof. Dr. Meinard Müller](https://www.audiolabs-erlangen.de/fau/professor/mueller) to discuss the state of audio
+and music processing software in research and education.
+Over the course of this discussion, we formed a plan to reimplement or port a subtantial portion of the `libfmp` library, originally developed in
+support of the [FMP Notebooks](https://www.audiolabs-erlangen.de/resources/MIR/FMP/C0/C0.html), into librosa.
+After a thorough audit and comparison of the two packages, I converged on a list of functions (and *functionalities*, in cases where the API match
+was not as clear) to integrate with version 1.1:
+
+- [Shepard tones](https://librosa.org/doc//dev/api/generated/librosa.shepard_tone.html), [Shepard scales](https://librosa.org/doc//dev/api/generated/librosa.shepard_scale.html#librosa.shepard_scale), and [Shepard-Risset glissandi](https://librosa.org/doc//dev/api/generated/librosa.shepard_risset_glissando.html#librosa.shepard_risset_glissando)
+- general [amplitude envelope](https://librosa.org/doc//dev/api/generated/librosa.envelope.html) calculations
+- loudness weighting in [chirp](https://librosa.org/doc//dev/api/generated/librosa.chirp.html#librosa.chirp)
+- [tremolo](https://librosa.org/doc//dev/api/generated/librosa.effects.tremolo.html#librosa.effects.tremolo) and [vibrato](https://librosa.org/doc//dev/api/generated/librosa.effects.vibrato.html) effects
+- generic interpolation of [time](https://librosa.org/doc//dev/api/generated/librosa.interp_time.html#librosa.interp_time) or [frequency](https://librosa.org/doc//dev/api/generated/librosa.interp_frequency.html#librosa.interp_frequency) axes
+- [checkerboard kernels](https://librosa.org/doc//dev/api/generated/librosa.filters.checkerboard_kernel.html#librosa.filters.checkerboard_kernel), [self-similarity novelty](https://librosa.org/doc//dev/api/generated/librosa.segment.recurrence_novelty.html#librosa.segment.recurrence_novelty) curves via [diagonal convolution](https://librosa.org/doc//dev/api/generated/librosa.segment.diagonal_convolve.html)
+- complex differential [onset strength](https://librosa.org/doc//dev/api/generated/librosa.onset.onset_strength.html#librosa.onset.onset_strength)
+- [pitch template](https://librosa.org/doc//dev/api/generated/librosa.decompose.pitch_nmf.html#librosa.decompose.pitch_nmf) initialization for NMF decompositions
+- [log frequency](https://librosa.org/doc//dev/api/generated/librosa.feature.logfrequency_spectrogram.html) and [pitch](https://librosa.org/doc//dev/api/generated/librosa.feature.pitch_spectrogram.html) spectrograms based on STFT.
+
+It's worth stressing that the reimplementation here was not simply a copy-paste job, but care was taken to ensure adherence to librosa
+conventions and avoid redundancy with existing functionality.
+This means that translating code based on libfmp to the librosa equivalents will not necessarily be straightforward, but at this point almost
+everything relating to audio-based signal processing in libfmp is now also possible in librosa, with a few exceptions for functionality that is
+only useful for pedagogical or historical purposes.
 
 # API changes
 
+As noted above, upgrading to 1.1 should be seamless for most users.  There are a few potential API breaking changes to be aware of though.
+
 ## Deprecations
+
+There are only a small number of expiring deprecations with this release: a rename of `librosa.display.cmap` to `librosa.display.infer_cmap`, the
+default `sr=` parameter of `librosa.stream` (noted above), and the `hop_length` and `n_fft` parameters of `phase_vocoder`.
+
+There are, however, quite a few new deprecations in this release that will expire in either 1.2 or 2.0:
+
+- `librosa.display.waveshow` will no longer support stereo inputs.  This change is needed to support better and more consistent handling
+  of envelope calculations in a future release.
+- All use of sparse *matrix* data is deprecated in favor of the newer sparse *array* type.  Librosa already migrated to sparse arrays, but still
+  supported sparse matrices for backward compatibility in 1.0.  Going forward, we will drop support for sparse matrix.
+- `hybrid_cqt` and `pseudo_cqt` are deprecated in favor of `logfrequency_spectrogram` (for fixed-length frame analysis) or `cqt`.  These
+  functions were initially intended as computationally cheap approximations of `cqt`, but the `cqt` function is by now fast enough that these
+  approximations were no longer needed.
+
+A number of smaller deprecations are noted in the changelog, mainly relating to renaming of parameters in service of more consistent API.
+
 
 ## Error handling
 
-## Type annotations
+After deprecations, the main other change in this release that may require some alteration to downstream code has to do with exceptions and error
+handling.
+Until 1.0, librosa essentially had one custom exception type (`ParameterError`), which was used for almost every kind of error.
+Version 1.1 expands this significantly to a proper exception hierarchy to capture different kinds of errors (value, shape, etc).
 
-# The path forward
+Although most of the new exception types derive from `ParameterError`, so that old code looking for `ParameterError` will still function
+properly, some of them also use multiple inheritence from the builtin Python exception hierarchy: e.g., `librosa.ParameterTypeError` inherits
+from both `ParameterError` and `TypeError`.
+While this means that it is easier to distinguish different kinds of errors, certain existing patterns like:
+```python
+try:
+    ...
+except librosa.ParameterError:
+    # Do one thing
+    ...
+except TypeError:
+    # Do something else
+    ...
+```
+might behave differently now due to multiple inheritence.
+
+For more in-depth guidance on the new exception hierarchy, see the [exceptions](https://librosa.org/doc//dev/api/exceptions.html#module-librosa.exceptions) section of the documentation.
