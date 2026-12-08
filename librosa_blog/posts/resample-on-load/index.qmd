@@ -69,7 +69,7 @@ y, sr = librosa.load(filename, sr=None)
 
 You will need to remember to pass `sr` around to all relevant functions, and make sure your frame and hop lengths are tuned accordingly.
 
-A slightly fancier alternative is to use the `presets` package, as illustrated in the [example gallery](https://librosa.org/doc/latest/auto_examples/plot_presets.html#sphx-glr-auto-examples-plot-presets-py) to change the default.  This approach uses some pythonic hackery to intercept function calls into a package (like `librosa`, but it works more generally), and gives you the option to override default parameter values.  The end result is not so different from carrying the specific `sr` value around with you, but it does make for slightly cleaner code since the defaults can all be set globally in a preamble, rather than replicated everywhere.  For example:
+A slightly fancier alternative is to use the `presets` package, as illustrated in the [example gallery](https://librosa.org/doc/latest/auto_tutorials/03-advanced/plot_presets.html) to change the default.  This approach uses some pythonic hackery to intercept function calls into a package (like `librosa`, but it works more generally), and gives you the option to override default parameter values.  The end result is not so different from carrying the specific `sr` value around with you, but it does make for slightly cleaner code since the defaults can all be set globally in a preamble, rather than replicated everywhere.  For example:
 ```python
 from presets import Preset
 import librosa as _librosa
