@@ -98,7 +98,7 @@ To make this concrete, imagine that we have a frame length of 100 samples, a hop
 
 The first block then covers samples `y[0:150]`.  The second block covers samples `y[75:225]`, and so on.  The result here is that each frame belongs to exactly one block (and appears exactly once), but any given *sample* can occur in multiple blocks.
 
-The block interface is provided by the new [`librosa.stream`](https://librosa.org/doc/latest/generated/librosa.stream.html#librosa.stream) function, which is used as follows:
+The block interface is provided by the new [`librosa.stream`](https://librosa.org/doc/latest/api/generated/librosa.stream.html) function, which is used as follows:
 
 ```python
 filename = librosa.util.example_audio_file()
@@ -129,11 +129,11 @@ and of course, be sure to match the frame and hop lengths to your block paramete
 
 ## What does and does not work?
 
-Not all analyses support stream processing.  For instance, anything that requires total knowledge of a sequence, such as [recurrence matrix](https://librosa.org/doc/latest/generated/librosa.segment.recurrence_matrix.html?highlight=recurrence_matrix#librosa.segment.recurrence_matrix) generation, will clearly not work.  A bit more subtle are methods that rely on resampling, such as `librosa.cqt`.
+Not all analyses support stream processing.  For instance, anything that requires total knowledge of a sequence, such as [recurrence matrix](https://librosa.org/doc/latest/api/generated/librosa.segment.recurrence_matrix.html#librosa.segment.recurrence_matrix) generation, will clearly not work.  A bit more subtle are methods that rely on resampling, such as `librosa.cqt`.
 
 However, any STFT-based analysis (such as most of the `librosa.feature` module) should work fine, and this already covers a large proportion of use cases.
 
-The [example gallery](https://librosa.org/doc/latest/auto_examples/plot_pcen_stream.html#sphx-glr-auto-examples-plot-pcen-stream-py) includes a notebook which demonstrates how to do stream-based processing with STFT and [pcen](https://librosa.org/doc/latest/generated/librosa.pcen.html#librosa.pcen) normalization.
+The [example gallery](https://librosa.org/doc/latest/auto_tutorials/03-advanced/plot_pcen_stream.html) includes a notebook which demonstrates how to do stream-based processing with STFT and [pcen](https://librosa.org/doc/latest/api/generated/librosa.pcen.html#librosa.pcen) normalization.
 
 ## Summary
 
